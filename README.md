@@ -1,64 +1,117 @@
 # Research Paper Simplifier
 
-A Streamlit-based web application designed to help users understand complex research papers by simplifying them and answering questions using a Retrieval-Augmented Generation (RAG) approach with Groq API.
-
-## Overview
-
-This project is an AI-powered tool that allows users to upload PDF research papers and ask questions about them. The system extracts text, chunks it, stores it in a FAISS vector database, and uses a Groq-powered LangChain model to provide simple, layman-friendly answers to the user's queries drawing directly from the context of the paper.
+A Streamlit application that helps users understand complex research papers. Upload a PDF, and the app extracts its text, indexes it for semantic search, and uses Groq-powered Retrieval-Augmented Generation (RAG) to answer questions in clear, accessible language.
 
 ## Features
 
-- **PDF Processing**: Upload research papers in PDF format. Text is automatically extracted and chunked.
-- **Vector Search**: Utilizes FAISS and HuggingFace embeddings (`all-MiniLM-L6-v2`) for fast and accurate semantic search.
-- **Conversational Interface**: A clean Streamlit chat interface matching your queries with document context.
-- **Groq LLM**: Powered by `llama-3.1-8b-instant` via the Groq API for rapid, high-quality responses.
-- **Grounded Answers**: The RAG pipeline ensures that answers are derived only from the provided research paper, preventing hallucinations.
+- Upload research papers as PDF documents
+- Automatically extract and split text into searchable chunks
+- Find relevant passages with FAISS and Hugging Face embeddings
+- Ask follow-up questions through a conversational interface
+- Receive concise explanations grounded in the uploaded document
+- Avoid unsupported answers when information is not present in the paper
 
-## Prerequisites
+## How It Works
 
-- Python 3.8+
-- [Groq API Key](https://console.groq.com/keys)
+1. **PDF processing:** `DocumentProcessor` extracts text from each PDF page with PyPDF2.
+2. **Chunking:** LangChain's `RecursiveCharacterTextSplitter` divides the text into overlapping chunks.
+3. **Embeddings:** `all-MiniLM-L6-v2` converts the chunks into vector embeddings.
+4. **Retrieval:** FAISS retrieves the four chunks most relevant to each question.
+5. **Answer generation:** Groq's `llama-3.1-8b-instant` model generates a grounded, simplified response.
 
-## Setup and Installation
+## Requirements
 
-1. **Clone or Download the Project.**
+- Python 3.8 or later
+- A [Groq API key](https://console.groq.com/keys)
 
-2. **Install Dependencies:**
-   Ensure you have the required packages. Install them using `pip`:
-   ```bash
-   pip install streamlit langchain langchain-groq langchain-community PyPDF2 faiss-cpu sentence-transformers python-dotenv
-   ```
-   *(Ensure any other specific dependencies mapped in your environment are satisfied).*
+## Installation
 
-3. **Configure Environment Variables:**
-   Create a `.env` file in the root directory and add your Groq API key:
-   ```env
-   GROQ_API_KEY=your_groq_api_key_here
-   ```
+Clone the repository:
 
-4. **Run the Application:**
-   Start the Streamlit development server by running:
-   ```bash
-   python -m streamlit run app.py
-   ```
-   If `streamlit` is already in your PATH, you can also run:
-   ```bash
-   streamlit run app.py
-   ```
+```bash
+git clone https://github.com/HrishikeshMepperi-afk/dtsr-proj.git
+cd dtsr-proj
+```
 
-## Architecture
+Create and activate a virtual environment:
 
-The project consists of several core modules:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
 
-- `app.py`: The main entry point. Initializes the Streamlit user interface, manages the session state, and orchestrates the file upload and chat workflows.
-- `config.py`: Handles configuration management and loads environment variables, including model preferences and chunk settings.
-- `document_processor.py`: Responsible for reading the PDF via `PyPDF2` and splitting the text into smaller chunks using LangChain's `RecursiveCharacterTextSplitter`.
-- `vector_store.py`: Manages the FAISS vector database. It takes the text chunks, embeds them using HuggingFace's models, and makes them retrievable.
-- `chat_engine.py`: Defines the RAG pipeline. Using `ChatGroq` and standard LangChain prompts, it simplifies user questions against the retrieved context from the vector database.
+On Windows, activate it with:
+
+```bash
+.venv\Scripts\activate
+```
+
+Install the dependencies:
+
+```bash
+pip install streamlit langchain langchain-core langchain-community langchain-groq langchain-text-splitters PyPDF2 faiss-cpu sentence-transformers python-dotenv
+```
+
+## Configuration
+
+Create a `.env` file in the project root:
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+```
+
+The application validates this setting through `config.py` when it starts.
+
+## Running the App
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will print a local URL, typically `http://localhost:8501`, and open the app in your browser.
 
 ## Usage
 
-1. Launch the app in your browser (usually at `http://localhost:8503` or similar).
-2. Using the left sidebar, upload a PDF research paper.
-3. Once processed, type your questions into the chat input bar at the bottom.
-4. The system will retrieve relevant excerpts from the document and generate simplified, readable explanations.
+1. Open the app and use the sidebar document uploader.
+2. Upload a PDF research paper.
+3. Wait until the document is processed and the success message appears.
+4. Enter a question in the chat box, for example:
+   - What is the main contribution of this paper?
+   - Explain the methodology in simple terms.
+   - What datasets were used?
+   - Summarize the key findings.
+5. Uploading a different PDF resets the chat and creates a new vector index.
+
+## Project Structure
+
+```text
+.
+├── app.py                 # Streamlit interface and application flow
+├── chat_engine.py         # RAG chain and Groq chat model
+├── config.py              # Environment variables and model settings
+├── document_processor.py  # PDF text extraction and chunking
+├── vector_store.py        # Hugging Face embeddings and FAISS retrieval
+└── README.md
+```
+
+## Configuration Defaults
+
+| Setting | Value |
+|---|---|
+| Embedding model | `all-MiniLM-L6-v2` |
+| Groq model | `llama-3.1-8b-instant` |
+| Chunk size | 1000 characters |
+| Chunk overlap | 200 characters |
+| Retrieved chunks | 4 |
+| LLM temperature | 0.3 |
+
+## Limitations
+
+- Answer quality depends on the text extracted from the PDF. Scanned documents may require OCR.
+- Responses are based only on the uploaded paper's retrieved context.
+- Processing and embedding time increase with document size.
+- An active Groq API key and network connection are required.
+
+## License
+
+No license has been specified for this repository. Add one if you intend to permit reuse, modification, or distribution by others.
